@@ -2,7 +2,9 @@ package com.example.demo.controller;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.is;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -28,6 +30,51 @@ import org.springframework.test.web.servlet.MockMvc;
 class DemoControllerTest {
     @Autowired
     private MockMvc mockMvc;
+
+    @Test
+    void testBasicFunctionality() throws Exception {
+        mockMvc.perform(get("/remove").param("original", "eloquent"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(is("loquen")));
+
+        mockMvc.perform(get("/remove").param("original", "country"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(is("ountr")));
+
+        mockMvc.perform(get("/remove").param("original", "person"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(is("erso")));
+    }
+
+    @Test
+    void testTwoCharactersReturnsEmpty() throws Exception {
+        mockMvc.perform(get("/remove").param("original", "ab"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(is("")));
+    }
+
+    @Test
+    void testThreeCharacters() throws Exception {
+        mockMvc.perform(get("/remove").param("original", "xyz"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(is("y")));
+    }
+
+    @Test
+    void testSpecialCharacters() throws Exception {
+        mockMvc.perform(get("/remove").param("original", "123%qwerty+"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(is("23%qwerty")));
+    }
+
+    @Test
+    void testLessThanTwoCharactersReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/remove").param("original", "a"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/remove").param("original", ""))
+                .andExpect(status().isBadRequest());
+    }
 
     // add your test cases here
 }
